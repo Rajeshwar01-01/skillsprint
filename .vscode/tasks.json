@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "SkillSprint: Start", "type": "shell", "command": "pnpm dev", "isBackground": true, "problemMatcher": [], "presentation": { "reveal": "always" } },
+    { "label": "SkillSprint: Build", "type": "shell", "command": "pnpm build", "group": { "kind": "build", "isDefault": true }, "problemMatcher": [] },
+    { "label": "SkillSprint: Test", "type": "shell", "command": "pnpm test", "group": "test", "problemMatcher": [] }
+  ]
+}

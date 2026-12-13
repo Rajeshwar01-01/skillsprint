@@ -1,0 +1,9 @@
+export type Theme = 'daylight' | 'midnight' | 'forest' | 'violet';
+export type Scene = { heading: string; body: string; visual: 'orbit' | 'steps' | 'code' };
+export type Creation = { id: string; title: string; prompt: string; provider: 'canvas' | 'bedrock'; createdAt: string; status: 'ready' | 'queued' | 'failed'; scenes: Scene[]; invocationArn?: string; outputKey?: string; refunded?: boolean; error?: string };
+export type Project = { id: string; title: string; url: string; createdAt: string };
+export type Activity = { id: string; type: 'lesson' | 'project' | 'creation' | 'focus'; label: string; at: string };
+export type Profile = { id: string; epoch: string; name: string; login: string; avatar: string; email: string; verified: boolean; demo: boolean; createdAt: string; theme: Theme; completed: string[]; xp: number; credits: number; focusMinutes: number; activeFocus?: string; projects: Project[]; creations: Creation[]; activity: Activity[]; revision: number };
+export type SessionView = { profile: Profile; csrf: string; isAdmin: boolean };
+export type PublicLesson = { id: string; title: string; category: 'HTML' | 'CSS' | 'JavaScript'; minutes: number; description: string; content: string[]; question: string; options: string[]; code?: string; resource: string; xp: number };
+export type AppConfig = { githubReady: boolean; demoEnabled: boolean; aiVideoEnabled: boolean; canvasCost: number; aiCost: number };
