@@ -1,0 +1,80 @@
+# SkillSprint
+
+A student learning workspace with GitHub account verification, daily web-development lessons, progress and usage statistics, four themes, a project portfolio, and an animated explainer studio.
+
+The application is written in TypeScript with React and Vite. A Node.js API runs locally or in AWS Lambda. The direct AWS deployment uses CloudFront, private S3 buckets, API Gateway, DynamoDB, Secrets Manager, and an execution role scoped to this app's resources. It does not use Amplify.
+
+## Open and run in VS Code
+
+Use Node.js 24 and pnpm 11 or newer.
+
+```sh
+pnpm install
+pnpm dev
+```
+
+Open http://127.0.0.1:5173. VS Code tasks are included for starting, building, and testing. The **Explore a sample workspace** option is available only in local development. It is disabled in the production Lambda entry point, regardless of a demo environment flag.
+
+Local preview data is saved in `.local/preview-state.json`, which is excluded from Git. Real GitHub sign-in is available locally once a GitHub OAuth app is configured in a private `.env` file. A sample preview account is not a verified identity.
+
+## Verification and account data
+
+The OAuth authorization-code flow uses state and PKCE, checks identity with GitHub on every sign-in, and requires an email address GitHub reports as verified. Only `read:user` and `user:email` scopes are requested. This verifies control of a GitHub account and verified email; college enrollment is not checked.
+
+GitHub access tokens are used for the identity lookup, then discarded. They are not sent to the frontend or stored in the database. Session cookies are HTTP-only, secure in production, and expire after seven days. Session keys are hashed in DynamoDB. Mutating requests require a matching Origin and session CSRF token. Account data is selected using the authenticated GitHub numeric user ID.
+
+Account deletion removes the active profile, progress, projects, canvas storyboards, and generated AI video objects. All old sessions become invalid, including if the account is created again later. DynamoDB point-in-time recovery can retain backup history for its configured recovery window. Operational logs retain error type and request path, not provider tokens or submitted account content.
+
+## Learning and creation credits
+
+The starter learning path contains six original lessons with MDN links. A correctly completed lesson grants 30 XP and two creation credits once. Repeated submissions can be used for practice without earning additional credits. Focus minutes are measured on the server. Portfolio links are student submissions, not automatically assessed certificates.
+
+Credits are in-app learning rewards. A saved canvas creation costs three credits; an AI video job costs eight. Saving a canvas creation makes three animated caption scenes that can be previewed and exported as a silent twelve-second 720p video in a compatible browser. MediaRecorder chooses a supported WebM or MP4 container. Re-exporting an existing canvas creation does not spend more credits.
+
+AI video uses Amazon Bedrock's asynchronous video API. The adapter targets `amazon.nova-reel-v1:1`, with six-second 720p output. This model's documented region is `us-east-1`. Actual availability, pricing, and access must be verified in the owner's AWS account before activation. Model ID is configurable. The default daily AI quota is **zero**, so paid generation is off until explicitly enabled. Quota checks apply across the entire workspace. Failed or quota-blocked jobs return the student's credits once. Generated media is private and download links expire after five minutes. Stored AI media expires after thirty days; the creation record remains in the account.
+
+Canvas generation is a motion-graphics renderer, not an AI video model. The AI option is separately identified and unavailable until the owner connects/enables it.
+
+## Configure GitHub sign-in
+
+For local development, create a GitHub OAuth app with:
+
+- Homepage: `http://127.0.0.1:5173`
+- Callback: `http://127.0.0.1:5173/api/auth/github/callback`
+
+Copy `.env.example` to `.env`, then set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. Keep this file private. Use a separate OAuth app for production so the callback stays exact for each environment.
+
+For production, the CloudFormation outputs provide `WebsiteUrl`, `GitHubOAuthCallback`, and `GithubSecretArn`. Register the production OAuth app with those URLs and update the secret to:
+
+```json
+{"clientId":"your-client-id","clientSecret":"your-client-secret"}
+```
+
+No real credential belongs in source control, frontend configuration, chat logs, or CloudFormation outputs. The owner account is identified using `AdminGithubId`; the default matches Rajeshwar01-01's numeric GitHub account ID.
+
+## Build, test, and package
+
+```sh
+pnpm typecheck
+pnpm test
+pnpm build
+python scripts/package-release.py
+```
+
+The tests cover OAuth state/PKCE and replay handling, unverified-email rejection, production demo rejection, CSRF and origin enforcement, student data isolation, duplicate-reward prevention, creation idempotency, AI quotas and refunds, server-measured focus time, and invalidation of old sessions after account deletion.
+
+`release/skillsprint-aws-release.zip` includes the static frontend, bundled Lambda ZIP, CloudFormation template, and deployment script. It excludes source secrets, local user data, and development dependencies.
+
+## Deploy directly to AWS
+
+Sign in to the intended AWS account. Upload the release ZIP to AWS CloudShell, extract it into a new directory, and inspect `infra/template.json` and `deploy.sh` before running:
+
+```sh
+bash deploy.sh us-east-1 dev
+```
+
+The deployment creates app-specific infrastructure, including an IAM execution role. It retains the data table, website bucket, video bucket, and GitHub secret when the stack is removed, so a stack deletion does not erase student data. These retained resources and normal AWS usage can incur charges. Paid AI generation remains off by default. The template is separate from the earlier StudyDock infrastructure draft.
+
+Register and configure the GitHub OAuth app after the website URL is available. Until configured, the live login page shows that GitHub sign-in is being set up; it does not simulate verification or expose a sample sign-in. The complete real-provider flow must be checked with the owner's GitHub OAuth app after deployment.
+
+References: [GitHub OAuth web flow](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps), [Amazon Nova video access](https://docs.aws.amazon.com/nova/latest/userguide/video-gen-access.html), [Nova Reel availability](https://docs.aws.amazon.com/nova/latest/userguide/video-generation.html).
