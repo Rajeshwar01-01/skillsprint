@@ -111,6 +111,40 @@ export function createApp({ store, github, video, config }: { store: Store; gith
         const input = await body(request); if (!themes.includes(input.theme as Theme)) throw new ApiError(400, 'Choose an available theme.');
         return response(await change(auth.profile.id, profile => { profile.theme = input.theme as Theme; }));
       }
+      if (request.method === 'POST' && path === '/api/study/tasks') {
+        const input = await body(request); const title = text(input.title, 3, 120, 'Task title');
+        let due: string | undefined;
+        if (input.due !== undefined && input.due !== '') {
+          if (typeof input.due !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(input.due)) throw new ApiError(400, 'Choose a valid due date.');
+          const date = new Date(input.due + 'T00:00:00Z');
+          if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== input.due) throw new ApiError(400, 'Choose a valid due date.');
+          due = input.due;
+        }
+        return response(await change(auth.profile.id, profile => { profile.tasks ||= []; if (profile.tasks.length >= 100) throw new ApiError(400, 'Your desk supports 100 tasks. Remove a task to make room.'); profile.tasks.unshift({ id: randomUUID(), title, due, done: false, createdAt: iso() }); }));
+      }
+      if (request.method === 'POST' && path === '/api/study/reading') {
+        const input = await body(request); const title = text(input.title, 3, 120, 'Reading title'); let link: string | undefined;
+        if (input.url !== undefined && input.url !== '') {
+          const value = text(input.url, 8, 500, 'Reading link'); let url: URL;
+          try { url = new URL(value); } catch { throw new ApiError(400, 'Use a complete HTTPS reading link.'); }
+          if (url.protocol !== 'https:' || url.username || url.password) throw new ApiError(400, 'Use a complete HTTPS reading link without embedded credentials.');
+          link = url.href;
+        }
+        return response(await change(auth.profile.id, profile => { profile.reading ||= []; if (profile.reading.length >= 50) throw new ApiError(400, 'Your reading list supports 50 items. Remove an item to make room.'); profile.reading.unshift({ id: randomUUID(), title, url: link, status: 'planned', createdAt: iso() }); }));
+      }
+      const studyMatch = /^\/api\/study\/(tasks|reading)\/([a-f0-9-]+)$/.exec(path);
+      if (studyMatch && (request.method === 'PATCH' || request.method === 'DELETE')) {
+        const collection = studyMatch[1]; const id = uuid(studyMatch[2]); const input = request.method === 'PATCH' ? await body(request) : undefined;
+        if (input && collection === 'tasks' && typeof input.done !== 'boolean') throw new ApiError(400, 'Choose a task completion state.');
+        if (input && collection === 'reading' && (typeof input.status !== 'string' || !['planned', 'reading', 'finished'].includes(input.status))) throw new ApiError(400, 'Choose a reading status.');
+        return response(await change(auth.profile.id, profile => {
+          const items = collection === 'tasks' ? profile.tasks || [] : profile.reading || [];
+          if (!items.some(item => item.id === id)) throw new ApiError(404, 'This study item was not found.');
+          if (request.method === 'DELETE') { if (collection === 'tasks') profile.tasks = (profile.tasks || []).filter(item => item.id !== id); else profile.reading = (profile.reading || []).filter(item => item.id !== id); }
+          else if (collection === 'tasks') profile.tasks!.find(item => item.id === id)!.done = input!.done as boolean;
+          else profile.reading!.find(item => item.id === id)!.status = input!.status as 'planned' | 'reading' | 'finished';
+        }));
+      }
       const lessonMatch = /^\/api\/lessons\/([a-z-]+)\/complete$/.exec(path);
       if (request.method === 'POST' && lessonMatch) {
         const lesson = lessons.find(item => item.id === lessonMatch[1]); if (!lesson) throw new ApiError(404, 'Lesson not found.');

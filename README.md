@@ -1,6 +1,6 @@
 # SkillSprint
 
-A student learning workspace with GitHub account verification, daily web-development lessons, progress and usage statistics, four themes, a project portfolio, and an animated explainer studio.
+A student learning workspace with GitHub account verification, daily web-development lessons, progress and usage statistics, four themes, assignment deadlines, a personal reading list, a project portfolio, and an animated explainer studio.
 
 The application is written in TypeScript with React and Vite. A Node.js API runs locally or in AWS Lambda. The direct AWS deployment uses CloudFront, private S3 buckets, API Gateway, DynamoDB, Secrets Manager, and an execution role scoped to this app's resources. It does not use Amplify.
 
@@ -24,6 +24,10 @@ The OAuth authorization-code flow uses state and PKCE, checks identity with GitH
 GitHub access tokens are used for the identity lookup, then discarded. They are not sent to the frontend or stored in the database. Session cookies are HTTP-only, secure in production, and expire after seven days. Session keys are hashed in DynamoDB. Mutating requests require a matching Origin and session CSRF token. Account data is selected using the authenticated GitHub numeric user ID.
 
 Account deletion removes the active profile, progress, projects, canvas storyboards, and generated AI video objects. All old sessions become invalid, including if the account is created again later. DynamoDB point-in-time recovery can retain backup history for its configured recovery window. Operational logs retain error type and request path, not provider tokens or submitted account content.
+
+## Study desk
+
+Save up to 100 assignments or personal tasks with optional due dates, filter completed work, and track up to 50 books, articles, or class-note links. Reading items can be marked Want to read, Currently reading, or Finished. These lists are private to the signed-in student and stored with their profile in DynamoDB. Reading links must use HTTPS. Removing an item requires a second confirmation in the interface. Existing profiles gain these fields when they first save an item. Tasks and reading progress do not award XP or spend creation credits.
 
 ## Learning and creation credits
 

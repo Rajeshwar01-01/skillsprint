@@ -16,6 +16,49 @@ function setup(options: { production?: boolean; maxAiJobs?: number; video?: Vide
   async function earn(user: { cookie: string; view: SessionView }) { for (const [id, answer] of [['html-structure', 1], ['html-forms', 0], ['css-layout', 1], ['css-theme', 2], ['js-events', 0], ['js-async', 2]] as const) { const response = await request(user, '/api/lessons/' + id + '/complete', { answer }); assert.equal(response.status, 200); } }
   return { app, store, begin, login, request, earn, advance: (ms: number) => timestamp += ms, verifier: () => lastVerifier };
 }
+
+test('study desk adds to older profiles and keeps student tasks and reading isolated', async () => {
+  const context = setup(); const alice = await context.login(); const bob = await context.login('bob');
+  assert.equal(alice.view.profile.tasks, undefined);
+  const added = await context.request(alice, '/api/study/tasks', { title: 'Submit college assignment', due: '2026-12-18', userId: 'bob', done: true });
+  assert.equal(added.status, 200); const profile = await added.json() as Profile; const task = profile.tasks![0];
+  assert.equal(task.done, false); assert.equal(task.due, '2026-12-18');
+  assert.equal((await context.request(bob, '/api/study/tasks/' + task.id, { done: true }, 'PATCH')).status, 404);
+  assert.equal((await context.request(bob, '/api/study/tasks/' + task.id, undefined, 'DELETE')).status, 404);
+  const reading = await (await context.request(alice, '/api/study/reading', { title: 'My web development notes', url: 'https://developer.mozilla.org/en-US/docs/Learn_web_development' })).json() as Profile;
+  const book = reading.reading![0];
+  assert.equal((await context.request(bob, '/api/study/reading/' + book.id, { status: 'finished' }, 'PATCH')).status, 404);
+  assert.equal((await context.request(alice, '/api/study/reading/' + book.id, { status: 'reading' }, 'PATCH')).status, 200);
+  assert.equal((await context.store.get<Profile>('USER#alice'))!.reading![0].status, 'reading');
+  assert.equal((await context.store.get<Profile>('USER#bob'))!.tasks, undefined);
+  assert.equal((await context.store.get<Profile>('USER#alice'))!.credits, 0);
+});
+
+test('study desk rejects invalid calendar dates, unsafe links, and malformed updates', async () => {
+  const context = setup(); const alice = await context.login();
+  for (const due of ['2026-02-29', '2026-04-31', 'tomorrow', 14]) assert.equal((await context.request(alice, '/api/study/tasks', { title: 'Revise for exams', due })).status, 400);
+  assert.equal((await context.request(alice, '/api/study/tasks', { title: 'Leap day revision', due: '2028-02-29' })).status, 200);
+  for (const url of ['javascript:alert(1)', 'http://example.com/book', 'https://student:password@example.com/book']) assert.equal((await context.request(alice, '/api/study/reading', { title: 'Reading title', url })).status, 400);
+  const profile = await (await context.request(alice, '/api/study/reading', { title: 'A paperback from the library' })).json() as Profile;
+  const id = profile.reading![0].id;
+  assert.equal((await context.request(alice, '/api/study/reading/' + id, { status: ['reading'] }, 'PATCH')).status, 400);
+  assert.equal((await context.request(alice, '/api/study/reading/' + id, { status: 'published' }, 'PATCH')).status, 400);
+  assert.equal((await context.request(alice, '/api/study/tasks/' + profile.tasks![0].id, { done: 'yes' }, 'PATCH')).status, 400);
+  assert.equal((await context.request(alice, '/api/study/reading/' + id, { status: 'reading' }, 'PATCH', { origin: 'https://evil.example' })).status, 403);
+});
+
+test('concurrent study updates preserve both collections, and removals only remove the selected item', async () => {
+  const context = setup(); const alice = await context.login();
+  await Promise.all([context.request(alice, '/api/study/tasks', { title: 'Review chapter one' }), context.request(alice, '/api/study/reading', { title: 'Read chapter two' })]);
+  let profile = (await context.store.get<Profile>('USER#alice'))!;
+  assert.equal(profile.tasks!.length, 1); assert.equal(profile.reading!.length, 1);
+  await context.request(alice, '/api/study/tasks/' + profile.tasks![0].id, { done: true }, 'PATCH');
+  await context.request(alice, '/api/study/reading/' + profile.reading![0].id, undefined, 'DELETE');
+  profile = (await context.store.get<Profile>('USER#alice'))!;
+  assert.equal(profile.tasks![0].done, true); assert.equal(profile.reading!.length, 0); assert.equal(profile.xp, 0);
+  await context.request(alice, '/api/study/tasks/' + profile.tasks![0].id, undefined, 'DELETE');
+  assert.equal((await context.store.get<Profile>('USER#alice'))!.tasks!.length, 0);
+});
 test('GitHub login uses state and PKCE, verified identity, and HTTP-only secure cookies', async () => {
   const context = setup(); const started = await context.begin();
   assert.equal(started.url.searchParams.get('scope'), 'read:user user:email'); assert.equal(started.url.searchParams.get('code_challenge_method'), 'S256'); assert.equal(started.url.searchParams.get('code_challenge')?.length, 43);

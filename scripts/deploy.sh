@@ -28,7 +28,7 @@ fi
 aws s3api put-public-access-block --bucket "$artifact_bucket" --region "$region" --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
 object_key="releases/$(date -u +%Y%m%dT%H%M%SZ)-$RANDOM/backend.zip"
 aws s3 cp backend.zip "s3://$artifact_bucket/$object_key" --region "$region" --only-show-errors
-aws cloudformation deploy --region "$region" --stack-name "$stack" --template-file infra/template.json --capabilities CAPABILITY_IAM --parameter-overrides "Environment=$environment" "DeploymentBucket=$artifact_bucket" "BackendObject=$object_key" DailyAiVideoLimit=0 --tags Project=SkillSprint "Environment=$environment" --no-fail-on-empty-changeset
+aws cloudformation deploy --region "$region" --stack-name "$stack" --template-file infra/template.json --capabilities CAPABILITY_IAM --parameter-overrides "Environment=$environment" "DeploymentBucket=$artifact_bucket" "BackendObject=$object_key" --tags Project=SkillSprint "Environment=$environment" --no-fail-on-empty-changeset
 aws cloudformation describe-stacks --region "$region" --stack-name "$stack" --query 'Stacks[0].Outputs' --output json > stack-outputs.json
 website_bucket="$(python3 -c 'import json; print(next(x["OutputValue"] for x in json.load(open("stack-outputs.json")) if x["OutputKey"] == "WebsiteBucket"))')"
 distribution="$(python3 -c 'import json; print(next(x["OutputValue"] for x in json.load(open("stack-outputs.json")) if x["OutputKey"] == "CloudFrontId"))')"
@@ -38,4 +38,4 @@ aws cloudfront create-invalidation --distribution-id "$distribution" --paths / /
 echo 'SkillSprint deployment outputs:'
 cat stack-outputs.json
 echo 'Next: register the GitHub OAuth callback above, then set clientId and clientSecret in the indicated AWS secret.'
-echo 'AI video generation remains disabled. Review model access and pricing before enabling a daily quota.'
+echo 'New workspaces default to AI video disabled. Updates preserve the existing daily AI quota.'

@@ -1,0 +1,55 @@
+.desk-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 24px; }
+.desk-stat { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.desk-stat > svg { color: var(--accent); }
+.desk-stat > strong { font-size: 30px; grid-row: span 2; }
+.desk-stat > span { color: var(--muted); font-size: 12px; }
+.desk-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 24px; }
+.desk-panel { min-width: 0; }
+.desk-panel .section-title { gap: 12px; }
+.desk-panel .section-title h2 { display: flex; align-items: center; gap: 8px; font-size: 17px; }
+.desk-panel .section-title > span { white-space: nowrap; }
+.desk-form { padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+.desk-form-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.desk-form-row input { margin-bottom: 0; min-width: 0; }
+.desk-panel input, .desk-panel select { max-width: 100%; }
+.desk-form-row .button { margin-bottom: 0; white-space: nowrap; }
+.desk-list-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 20px; }
+.desk-panel select { min-height: 42px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 12px; }
+.desk-list { list-style: none; padding: 0; margin: 16px 0 0; }
+.desk-item { display: flex; align-items: start; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 18px 0; border-bottom: 1px solid var(--border); }
+.desk-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.desk-task-check { display: flex; align-items: start; gap: 12px; flex: 1; min-width: 0; padding-top: 10px; cursor: pointer; }
+.desk-task-check > input { flex: 0 0 18px; width: 18px; height: 18px; min-height: 18px; margin: 2px 0 0; padding: 0; accent-color: var(--accent); }
+.desk-task-check > span { min-width: 0; }
+.desk-task-check strong, .desk-reading-info > strong { display: block; font-size: 13px; overflow-wrap: anywhere; }
+.desk-task-check small { display: block; margin-top: 6px; font-size: 11px; }
+.desk-item.completed .desk-task-check strong { text-decoration: line-through; color: var(--muted); }
+.desk-overdue, .desk-remove { color: var(--danger); }
+.desk-remove-confirm { width: 100%; padding: 12px; border-radius: 8px; background: var(--danger-bg); color: var(--danger); font-size: 11px; }
+.desk-remove-confirm .button-row { justify-content: space-between; }
+.desk-remove-confirm .text-link { font-size: 11px; }
+.desk-empty { text-align: center; padding: 34px 12px 12px; color: var(--muted); }
+.desk-empty > svg { color: var(--accent); margin-bottom: 14px; }
+.desk-empty h3 { color: var(--text); font-size: 16px; }
+.desk-empty p { margin: 12px auto 0; font-size: 12px; line-height: 1.8; max-width: 280px; }
+.desk-reading-info { min-width: 0; flex: 1; padding-top: 6px; display: flex; align-items: start; flex-direction: column; gap: 8px; }
+.desk-reading-info .text-link { min-height: 32px; font-size: 11px; }
+.desk-reading-info select { margin-top: 2px; }
+.desk-footnote { margin-top: 24px; line-height: 1.8; }
+.study-summary p { font-size: 12px; line-height: 1.8; color: var(--muted); }
+.study-summary p strong { color: var(--text); }
+@media(max-width: 1000px) { .desk-columns { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+@media(max-width: 650px) {
+  .desk-stat-grid { gap: 8px; margin-bottom: 18px; }
+  .desk-stat { padding: 13px 10px; grid-template-columns: 1fr; gap: 7px; }
+  .desk-stat > strong { grid-row: auto; font-size: 25px; }
+  .desk-stat > svg { width: 18px; height: 18px; }
+  .desk-stat > span { font-size: 9px; line-height: 1.6; }
+  .desk-panel .section-title h2 { font-size: 14px; }
+  .desk-panel .section-title > span { font-size: 9px; }
+  .desk-form-row { gap: 9px; }
+  .desk-form-row .button { padding: 12px; font-size: 11px; }
+  .desk-task-check strong, .desk-reading-info > strong { font-size: 12px; }
+  .desk-footnote { font-size: 10px; }
+  .sidebar .nav-item > span:not(.nav-indicator) { font-size: 7px; }
+}

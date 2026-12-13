@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const options = { cwd: root, stdio: 'inherit', windowsHide: true };
 const children = [
-  spawn(process.execPath, ['--import', 'tsx', 'server/dev.ts'], options),
+  spawn(process.execPath, ['--watch', '--import', 'tsx', 'server/dev.ts'], options),
   spawn(process.execPath, ['node_modules/vite/bin/vite.js'], options)
 ];
 let closing = false;
