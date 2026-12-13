@@ -2,7 +2,9 @@
 
 A student learning workspace with GitHub account verification, daily web-development lessons, progress and usage statistics, four themes, assignment deadlines, a personal reading list, a project portfolio, and an animated explainer studio.
 
-The application is written in TypeScript with React and Vite. A Node.js API runs locally or in AWS Lambda. The direct AWS deployment uses CloudFront, private S3 buckets, API Gateway, DynamoDB, Secrets Manager, and an execution role scoped to this app's resources. It does not use Amplify.
+[Open SkillSprint](https://24zg3ntxge.execute-api.us-east-1.amazonaws.com/) and choose **Continue with GitHub**. Complete two lessons to earn four credits. Spend three in Creation studio to make a 12-second Canvas animation.
+
+The production stack `skillsprint-web-prod` in `us-east-1` serves the React and Vite frontend and Node.js API together over HTTPS through API Gateway and Lambda. The app uses DynamoDB, Secrets Manager, private S3 buckets, and an app-specific execution role. No Amplify deployment is required.
 
 ## Open and run in VS Code
 
@@ -19,7 +21,7 @@ Local preview data is saved in `.local/preview-state.json`, which is excluded fr
 
 ## Verification and account data
 
-The OAuth authorization-code flow uses state and PKCE, checks identity with GitHub on every sign-in, and requires an email address GitHub reports as verified. Only `read:user` and `user:email` scopes are requested. This verifies control of a GitHub account and verified email; college enrollment is not checked.
+The OAuth authorization-code flow uses state and PKCE, checks identity with GitHub on every sign-in, and requires an email address GitHub reports as verified. Only `read:user` and `user:email` scopes are requested. This verifies the student's GitHub account and email. It does not establish college enrollment.
 
 GitHub access tokens are used for the identity lookup, then discarded. They are not sent to the frontend or stored in the database. Session cookies are HTTP-only, secure in production, and expire after seven days. Session keys are hashed in DynamoDB. Mutating requests require a matching Origin and session CSRF token. Account data is selected using the authenticated GitHub numeric user ID.
 
@@ -48,7 +50,7 @@ For local development, create a GitHub OAuth app with:
 
 Copy `.env.example` to `.env`, then set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. Keep this file private. Use a separate OAuth app for production so the callback stays exact for each environment.
 
-For production, the CloudFormation outputs provide `WebsiteUrl`, `GitHubOAuthCallback`, and `GithubSecretArn`. Register the production OAuth app with those URLs and update the secret to:
+The production GitHub OAuth app is already configured. If you move the site, update its homepage and exact redirect URI from the new CloudFormation outputs `WebsiteUrl` and `GitHubOAuthCallback`. Keep wildcard matching off. The secret at `GithubSecretArn` uses the following format.
 
 ```json
 {"clientId":"your-client-id","clientSecret":"your-client-secret"}
@@ -62,23 +64,26 @@ No real credential belongs in source control, frontend configuration, chat logs,
 pnpm typecheck
 pnpm test
 pnpm build
-python scripts/package-release.py
 ```
 
 The tests cover OAuth state/PKCE and replay handling, unverified-email rejection, production demo rejection, CSRF and origin enforcement, student data isolation, duplicate-reward prevention, creation idempotency, AI quotas and refunds, server-measured focus time, and invalidation of old sessions after account deletion.
 
-`release/skillsprint-aws-release.zip` includes the static frontend, bundled Lambda ZIP, CloudFormation template, and deployment script. It excludes source secrets, local user data, and development dependencies.
+## Update the live AWS deployment
 
-## Deploy directly to AWS
+The initial stack `skillsprint-prod` rolled back because CloudFront required AWS account verification. It retained a table, a GitHub credential store, a video bucket, and an empty website bucket. The active stack `skillsprint-web-prod` uses the first three resources as parameters. Keep them intact. It serves the site directly from the Lambda bundle. API Gateway and Lambda usage applies to asset requests too. Storage and normal AWS usage can incur charges.
 
-Sign in to the intended AWS account. Upload the release ZIP to AWS CloudShell, extract it into a new directory, and inspect `infra/template.json` and `deploy.sh` before running:
+1. Run the checks and build above. In CloudFormation, open **Parameters** for `skillsprint-web-prod`. Use the existing values of `DataTable`, `GithubSecret` (ARN only), `VideoBucket`, and `DeploymentBucket` to build the release.
 
 ```sh
-bash deploy.sh us-east-1 dev
+python scripts/package-gateway.py --table "<DataTable>" --secret-arn "<GithubSecret>" --video-bucket "<VideoBucket>" --artifact-bucket "<DeploymentBucket>"
 ```
 
-The deployment creates app-specific infrastructure, including an IAM execution role. It retains the data table, website bucket, video bucket, and GitHub secret when the stack is removed, so a stack deletion does not erase student data. These retained resources and normal AWS usage can incur charges. Paid AI generation remains off by default. The template is separate from the earlier StudyDock infrastructure draft.
+2. Upload the generated `release/gateway-<hash>.zip` and `release/gateway.json` to the root of the same private deployment bucket. Keep the previous ZIP for rollback.
+3. Update **skillsprint-web-prod** with the new template from S3. Explicitly change `BackendObject` to the new ZIP filename. Keep the existing resource parameters, owner ID and `DailyAiVideoLimit=0`. Review the change set before submitting. Stop if any data resources would be deleted or replaced.
+4. Check the website and `/api/health`, then test sign-in, a page reload, and saved preferences. To roll back an application-only change, restore the previous `BackendObject` value.
 
-Register and configure the GitHub OAuth app after the website URL is available. Until configured, the live login page shows that GitHub sign-in is being set up; it does not simulate verification or expose a sample sign-in. The complete real-provider flow must be checked with the owner's GitHub OAuth app after deployment.
+## Optional separate CloudFront deployment
+
+`python scripts/package-release.py` packages a separate CloudFront and S3 architecture from `infra/template.json`. Use that package and `deploy.sh` only for a new environment with CloudFront access. They create additional infrastructure and cannot update the live API Gateway stack. Configure a separate OAuth app for any additional environment.
 
 References: [GitHub OAuth web flow](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps), [Amazon Nova video access](https://docs.aws.amazon.com/nova/latest/userguide/video-gen-access.html), [Nova Reel availability](https://docs.aws.amazon.com/nova/latest/userguide/video-generation.html).
