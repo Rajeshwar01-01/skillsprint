@@ -1,0 +1,116 @@
+1
+00:00:00,240 --> 00:00:04,533
+This demo was made for the AWS Amplify Your Ideas Competition.
+
+2
+00:00:04,533 --> 00:00:08,203
+Meet SkillSprint, a study space for college students.
+
+3
+00:00:08,823 --> 00:00:12,675
+What if you could finish a study break with something you can teach?
+
+4
+00:00:12,675 --> 00:00:15,111
+Start a lesson straight from the dashboard.
+
+5
+00:00:15,111 --> 00:00:17,036
+Practice works without signing in.
+
+6
+00:00:17,657 --> 00:00:20,883
+Imagine building a sign up page for a campus event.
+
+7
+00:00:20,883 --> 00:00:25,059
+Which element tells a screen reader where the main content begins?
+
+8
+00:00:25,059 --> 00:00:27,210
+Select main, and check the answer.
+
+9
+00:00:27,865 --> 00:00:32,312
+A correct answer earns thirty experience points and two creation credits.
+
+10
+00:00:32,312 --> 00:00:36,028
+Try the same question again, and your balance stays the same.
+
+11
+00:00:36,657 --> 00:00:38,979
+Now connect a label to a form field.
+
+12
+00:00:38,979 --> 00:00:42,270
+Match the label's for attribute to the input's I D.
+
+13
+00:00:42,270 --> 00:00:45,044
+Two completed lessons give us four credits.
+
+14
+00:00:45,698 --> 00:00:47,521
+Here is the important part.
+
+15
+00:00:47,521 --> 00:00:49,478
+Turn the lesson into a video.
+
+16
+00:00:49,478 --> 00:00:53,123
+Edit the captions to teach the idea in your own words.
+
+17
+00:00:53,123 --> 00:00:55,891
+Saving the animation costs three credits.
+
+18
+00:00:56,532 --> 00:00:57,736
+Watch the result.
+
+19
+00:00:57,736 --> 00:00:59,154
+Start with the rule.
+
+20
+00:00:59,154 --> 00:01:00,855
+Give a concrete example.
+
+21
+00:01:00,855 --> 00:01:03,690
+Then show your classmate how to test it.
+
+22
+00:01:03,690 --> 00:01:07,729
+Export the twelve second clip directly from your browser.
+
+23
+00:01:08,532 --> 00:01:12,879
+Between lessons, the study desk keeps assignments and reading together.
+
+24
+00:01:12,879 --> 00:01:16,370
+Mark a task done, or move a book from planned to reading.
+
+25
+00:01:16,990 --> 00:01:18,871
+Pick a theme that works for you.
+
+26
+00:01:18,871 --> 00:01:20,693
+Practice stays in this browser.
+
+27
+00:01:20,693 --> 00:01:26,043
+A separate verified account is available for students who want to save work across devices.
+
+28
+00:01:26,698 --> 00:01:31,306
+SkillSprint helps you answer a question and then explain why the answer works.
+
+29
+00:01:31,306 --> 00:01:32,842
+What will you teach today?
+

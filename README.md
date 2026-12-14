@@ -6,6 +6,8 @@ A student learning workspace with GitHub account verification, daily web-develop
 
 **Daily Life Enhancement** · #daily-life-enhancement
 
+[Watch the 93-second walkthrough](https://youtu.be/jW3a_ILzd3U) · [English captions](docs/SkillSprint-English.srt) · [Read the DynamoDB build story](https://builder.aws.com/content/3NRifa3aldFUXY0SHGeLAHfQN8A/how-skillsprint-uses-dynamodb-to-award-quiz-credits-only-once)
+
 Use **Start lesson**, read the example and check your answer. Complete two different lessons, then choose **Turn this lesson into a video**. Edit the three captions, create the animation and export it locally. Repeating a quiz does not earn more credits. Credits have no monetary value.
 
 This version requires no login. Practice progress, tasks, reading and creations stay in this browser. Avoid personal information on a shared computer. Use Settings to clear the workspace. No practice credit or sample data is transferred to the account service.
