@@ -2,12 +2,14 @@
   "name": "skillsprint",
   "version": "0.1.0",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "engines": { "node": ">=24" },
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "tsc --noEmit && vite build && node scripts/build-server.mjs",
-    "test": "node --import tsx --test server/app.test.ts",
+    "build:amplify": "tsc --noEmit && vite build --mode amplify --outDir dist-public",
+    "test": "node --import tsx --test server/app.test.ts src/practice.test.ts",
     "typecheck": "tsc --noEmit",
     "release": "pnpm build && python scripts/package-release.py"
   },

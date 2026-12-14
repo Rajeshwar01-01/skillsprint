@@ -2,9 +2,28 @@
 
 A student learning workspace with GitHub account verification, daily web-development lessons, progress and usage statistics, four themes, assignment deadlines, a personal reading list, a project portfolio, and an animated explainer studio.
 
-[Open SkillSprint](https://24zg3ntxge.execute-api.us-east-1.amazonaws.com/) and choose **Continue with GitHub**. Complete two lessons to earn four credits. Spend three in Creation studio to make a 12-second Canvas animation.
+## Public study mode for AWS Amplify
 
-The production stack `skillsprint-web-prod` in `us-east-1` serves the React and Vite frontend and Node.js API together over HTTPS through API Gateway and Lambda. The app uses DynamoDB, Secrets Manager, private S3 buckets, and an app-specific execution role. No Amplify deployment is required.
+**Daily Life Enhancement** · #daily-life-enhancement
+
+Use **Start lesson**, read the example and check your answer. Complete two different lessons, then choose **Turn this lesson into a video**. Edit the three captions, create the animation and export it locally. Repeating a quiz does not earn more credits. Credits have no monetary value.
+
+This version requires no login. Practice progress, tasks, reading and creations stay in this browser. Avoid personal information on a shared computer. Use Settings to clear the workspace. No practice credit or sample data is transferred to the account service.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm test
+pnpm run build:amplify
+pnpm exec vite preview --outDir dist-public
+```
+
+Publish only `dist-public/` for the public frontend. See [how the Amplify skill was used, build checks and cost boundaries](docs/amplify-build.md).
+
+## Separate verified workspace
+
+[Open the account service](https://24zg3ntxge.execute-api.us-east-1.amazonaws.com/) and choose **Continue with GitHub**. Complete two lessons to earn four credits. Spend three in Creation studio to make a 12-second Canvas animation.
+
+The production stack `skillsprint-web-prod` in `us-east-1` serves the React and Vite frontend and Node.js API together over HTTPS through API Gateway and Lambda. The app uses DynamoDB, Secrets Manager, private S3 buckets, and an app-specific execution role. This account service has its own deployment and session cookies.
 
 ## Open and run in VS Code
 
@@ -87,3 +106,7 @@ python scripts/package-gateway.py --table "<DataTable>" --secret-arn "<GithubSec
 `python scripts/package-release.py` packages a separate CloudFront and S3 architecture from `infra/template.json`. Use that package and `deploy.sh` only for a new environment with CloudFront access. They create additional infrastructure and cannot update the live API Gateway stack. Configure a separate OAuth app for any additional environment.
 
 References: [GitHub OAuth web flow](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps), [Amazon Nova video access](https://docs.aws.amazon.com/nova/latest/userguide/video-gen-access.html), [Nova Reel availability](https://docs.aws.amazon.com/nova/latest/userguide/video-generation.html).
+
+## License
+
+Copyright 2026 Rajeshwar Tiwari. Original SkillSprint code is available under the [Apache License, Version 2.0](LICENSE). Dependencies retain their own licenses.

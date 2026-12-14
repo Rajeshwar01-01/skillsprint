@@ -77,6 +77,6 @@ export default function StudyDesk({ profile, request, onChange, onError }: Props
         {reading.length ? <ul className="desk-list reading-list">{reading.map(item => <li key={item.id} className="desk-item"><div className="desk-reading-info"><strong>{item.title}</strong>{item.url && <a className="text-link" href={item.url} target="_blank" rel="noreferrer">Open reading <ExternalLink size={13} /></a>}<label className="sr-only" htmlFor={'reading-status-' + item.id}>Reading status for {item.title}</label><select id={'reading-status-' + item.id} disabled={pending} value={item.status} onChange={event => save('/api/study/reading/' + item.id, { status: event.target.value as ReadingItem['status'] }, 'PATCH')}><option value="planned">Want to read</option><option value="reading">Currently reading</option><option value="finished">Finished</option></select></div>{removeControl('reading', item.id, item.title)}</li>)}</ul> : <div className="desk-empty"><BookOpen size={27} /><h3>Keep a good idea close.</h3><p>Save a book title, a useful article, or a link to your own class notes.</p></div>}
       </section>
     </div>
-    <p className="desk-footnote muted small">Saved privately to your account. Task completion and reading progress do not spend credits or change lesson XP.</p>
+    <p className="desk-footnote muted small">{import.meta.env.MODE === 'amplify' ? 'Saved on this browser only.' : 'Saved privately to your account.'} Task completion and reading progress do not spend credits or change lesson XP.</p>
   </>;
 }

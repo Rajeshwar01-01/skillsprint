@@ -8,3 +8,7 @@ dist/
 *.zip
 release/
 .DS_Store
+dist-public/
+.agents/
+.secrets/
+.dist/
